@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurar Servidor - CAOS Bot</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 min-h-screen">
+    <!-- Navbar -->
+    <nav class="bg-gray-800 border-b border-purple-500">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <a href="/dashboard" class="text-purple-400 hover:text-purple-300">
+                    <i class="fas fa-arrow-left text-xl"></i>
+                </a>
+                <i class="fas fa-robot text-purple-400 text-2xl"></i>
+                <span class="text-white font-bold text-xl">Configuração do Servidor</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <img src="https://cdn.discordapp.com/avatars/{{ user.id }}/{{ user.avatar }}.png" 
+                         class="w-10 h-10 rounded-full border-2 border-purple-400">
+                    <span class="text-white">{{ user.username }}</span>
+                </div>
+                <a href="/logout" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Sair
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8">
+        <div class="max-w-4xl mx-auto">
+            <!-- Título -->
+            <div class="mb-8">
+                <h1 class="text-4xl font-bold text-white mb-2">
+                    <i class="fas fa-ticket-alt text-purple-400"></i> Sistema de Tickets
+                </h1>
+                <p class="text-gray-300">Configure o sistema de tickets para este servidor</p>
+            </div>
+
+            <!-- Formulário -->
+            <form method="POST" action="/server/{{ guild_id }}/save" class="space-y-6">
+                <!-- Ativar/Desativar -->
+                <div class="bg-gray-800 rounded-xl p-6 border border-purple-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-white font-bold text-lg mb-1">
+                                <i class="fas fa-power-off text-purple-400 mr-2"></i>Sistema de Tickets
+                            </h3>
+                            <p class="text-gray-400">Ativar ou desativar o sistema de tickets</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="enabled" class="sr-only peer" 
+                                   {% if config.enabled %}checked{% endif %}>
+                            <div class="w-14 h-7 bg-gray-700 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-purple-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-purple-600"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- ID da Categoria -->
+                <div class="bg-gray-800 rounded-xl p-6 border border-purple-500">
+                    <label class="block text-white font-bold mb-2">
+                        <i class="fas fa-folder text-purple-400 mr-2"></i>ID da Categoria de Tickets
+                    </label>
+                    <p class="text-gray-400 text-sm mb-4">
+                        Categoria onde os tickets serão criados. Clique com botão direito na categoria → Copiar ID
+                    </p>
+                    <input type="text" 
+                           name="ticket_category_id" 
+                           value="{{ config.ticket_category_id or '' }}"
+                           placeholder="Ex: 1234567890123456789"
+                           class="w-full bg-gray-700 text-white px-4 py-3 rounded-lg border border-gray-600 focus:border-purple-500 focus:outline-none">
+                </div>
+
+                <!-- ID do Canal -->
+                <div class="bg-gray-800 rounded-xl p-6 border border-purple-500">
+                    <label class="block text-white font-bold mb-2">
+                        <i class="fas fa-hashtag text-purple-400 mr-2"></i>ID do Canal de Abertura
+                    </label>
+                    <p class="text-gray-400 text-sm mb-4">
+                        Canal onde ficará o botão para abrir tickets
+                    </p>
+                    <input type="text" 
+                           name="ticket_channel_id" 
+                           value="{{ config.ticket_channel_id or '' }}"
+                           placeholder="Ex: 1234567890123456789"
+                           class="w-full bg-gray-700 text-white px-4 py-3 rounded-lg border border-gray-600 focus:border-purple-500 focus:outline-none">
+                </div>
+
+                <!-- IDs dos Cargos Staff -->
+                <div class="bg-gray-800 rounded-xl p-6 border border-purple-500">
+                    <label class="block text-white font-bold mb-2">
+                        <i class="fas fa-user-shield text-purple-400 mr-2"></i>IDs dos Cargos Staff
+                    </label>
+                    <p class="text-gray-400 text-sm mb-4">
+                        Cargos que poderão ver os tickets. Separe múltiplos IDs com vírgula
+                    </p>
+                    <input type="text" 
+                           name="staff_role_ids" 
+                           value="{{ config.staff_role_ids|join(',') if config.staff_role_ids else '' }}"
+                           placeholder="Ex: 1234567890123456789,9876543210987654321"
+                           class="w-full bg-gray-700 text-white px-4 py-3 rounded-lg border border-gray-600 focus:border-purple-500 focus:outline-none">
+                </div>
+
+                <!-- Mensagem do Ticket -->
+                <div class="bg-gray-800 rounded-xl p-6 border border-purple-500">
+                    <label class="block text-white font-bold mb-2">
+                        <i class="fas fa-comment text-purple-400 mr-2"></i>Mensagem de Boas-Vindas
+                    </label>
+                    <p class="text-gray-400 text-sm mb-4">
+                        Mensagem que será enviada quando um ticket for aberto
+                    </p>
+                    <textarea name="ticket_message" 
+                              rows="4"
+                              placeholder="Ex: Olá! Obrigado por abrir um ticket. Nossa equipe responderá em breve."
+                              class="w-full bg-gray-700 text-white px-4 py-3 rounded-lg border border-gray-600 focus:border-purple-500 focus:outline-none">{{ config.ticket_message or '' }}</textarea>
+                </div>
+
+                <!-- Botões -->
+                <div class="flex space-x-4">
+                    <button type="submit" 
+                            class="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-bold py-4 px-6 rounded-xl transition transform hover:scale-105 shadow-lg">
+                        <i class="fas fa-save mr-2"></i>Salvar Configurações
+                    </button>
+                    <a href="/dashboard" 
+                       class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-4 px-6 rounded-xl transition text-center">
+                        <i class="fas fa-times mr-2"></i>Cancelar
+                    </a>
+                </div>
+            </form>
+
+            <!-- Informações Adicionais -->
+            <div class="mt-8 bg-blue-900 border border-blue-500 rounded-xl p-6">
+                <h3 class="text-white font-bold mb-2">
+                    <i class="fas fa-info-circle text-blue-400 mr-2"></i>Como obter os IDs?
+                </h3>
+                <ul class="text-gray-300 space-y-2">
+                    <li><i class="fas fa-check text-blue-400 mr-2"></i>Ative o Modo Desenvolvedor no Discord (Configurações → Avançado)</li>
+                    <li><i class="fas fa-check text-blue-400 mr-2"></i>Clique com botão direito no canal/categoria/cargo</li>
+                    <li><i class="fas fa-check text-blue-400 mr-2"></i>Selecione "Copiar ID"</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

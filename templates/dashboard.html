@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - CAOS Bot</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 min-h-screen">
+    <!-- Navbar -->
+    <nav class="bg-gray-800 border-b border-purple-500">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <i class="fas fa-robot text-purple-400 text-2xl"></i>
+                <span class="text-white font-bold text-xl">CAOS Bot Dashboard</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <img src="https://cdn.discordapp.com/avatars/{{ user.id }}/{{ user.avatar }}.png" 
+                         class="w-10 h-10 rounded-full border-2 border-purple-400">
+                    <span class="text-white">{{ user.username }}</span>
+                </div>
+                <a href="/logout" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Sair
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-8">
+        <div class="mb-8">
+            <h1 class="text-4xl font-bold text-white mb-2">
+                <i class="fas fa-server text-purple-400"></i> Seus Servidores
+            </h1>
+            <p class="text-gray-300">Selecione um servidor para configurar</p>
+        </div>
+
+        {% if guilds %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for guild in guilds %}
+            <a href="/server/{{ guild.id }}" class="block bg-gray-800 rounded-xl p-6 border border-purple-500 hover:border-purple-400 transition transform hover:scale-105 shadow-lg">
+                <div class="flex items-center space-x-4 mb-4">
+                    {% if guild.icon %}
+                    <img src="https://cdn.discordapp.com/icons/{{ guild.id }}/{{ guild.icon }}.png" 
+                         class="w-16 h-16 rounded-full">
+                    {% else %}
+                    <div class="w-16 h-16 rounded-full bg-purple-600 flex items-center justify-center">
+                        <i class="fas fa-server text-white text-2xl"></i>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <h3 class="text-white font-bold text-lg">{{ guild.name }}</h3>
+                        <p class="text-gray-400 text-sm">ID: {{ guild.id }}</p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-purple-400">
+                        <i class="fas fa-cog mr-2"></i>Configurar
+                    </span>
+                    <i class="fas fa-arrow-right text-purple-400"></i>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="bg-gray-800 rounded-xl p-12 text-center border border-purple-500">
+            <i class="fas fa-exclamation-triangle text-yellow-400 text-6xl mb-4"></i>
+            <h2 class="text-white text-2xl font-bold mb-4">Nenhum Servidor Encontrado</h2>
+            <p class="text-gray-300 mb-6">
+                Você precisa ter permissão de <strong>Administrador</strong> e o bot precisa estar no servidor.
+            </p>
+            <a href="https://discord.com/api/oauth2/authorize?client_id=1417623469184516096&permissions=8&scope=bot" 
+               target="_blank"
+               class="inline-block bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-lg transition">
+                <i class="fas fa-plus mr-2"></i>Adicionar Bot ao Servidor
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
